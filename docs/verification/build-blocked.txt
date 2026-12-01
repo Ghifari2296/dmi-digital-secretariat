@@ -1,0 +1,5 @@
+
+> dmi-digital-secretariat@1.1.0-rc.1 build
+> vite build
+
+sh: 1: vite: not found

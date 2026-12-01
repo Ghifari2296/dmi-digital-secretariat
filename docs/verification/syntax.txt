@@ -1,0 +1,4 @@
+
+> dmi-digital-secretariat@1.1.0-rc.1 check
+> node --check server/index.js && node --check server/app.js && node --check server/db.js && node --check server/validation.js && node --check server/scripts/create-admin.js && node --check server/tests/api.test.js && node --check server/oauth.js && node --check server/scripts/backup.js
+

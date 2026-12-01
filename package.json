@@ -1,0 +1,46 @@
+{
+  "name": "dmi-digital-secretariat",
+  "private": true,
+  "version": "1.1.0-rc.1",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/index.js",
+    "create-admin": "node server/scripts/create-admin.js",
+    "test:api": "node --test server/tests/*.test.js",
+    "dev:all": "concurrently -k -n API,WEB \"npm:server\" \"npm:dev\"",
+    "start": "node server/index.js",
+    "check": "node --check server/index.js && node --check server/app.js && node --check server/db.js && node --check server/validation.js && node --check server/scripts/create-admin.js && node --check server/tests/api.test.js && node --check server/oauth.js && node --check server/scripts/backup.js",
+    "test": "node --test server/tests/*.test.js",
+    "backup": "node server/scripts/backup.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "google-auth-library": "^9.15.1",
+    "helmet": "^8.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "7.18.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^9.2.1",
+    "vite": "^6.0.0"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "better-sqlite3": true
+  }
+}

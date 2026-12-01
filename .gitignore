@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+server/data/*.sqlite
+server/data/*.sqlite-shm
+server/data/*.sqlite-wal
+coverage/
+backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env.*
+!.env.example
