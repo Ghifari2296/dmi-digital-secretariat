@@ -14,7 +14,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev:all',
-    url: ['http://127.0.0.1:5173', 'http://127.0.0.1:4000/api/health'],
+    url: 'http://127.0.0.1:5173',
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,
     env: {

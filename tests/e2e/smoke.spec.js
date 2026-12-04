@@ -3,6 +3,10 @@ import { test, expect } from '@playwright/test';
 const adminEmail = process.env.E2E_ADMIN_EMAIL || 'admin.e2e@example.test';
 const adminPassword = process.env.E2E_ADMIN_PASSWORD || 'DMI-E2E-Only-Password-2026!';
 
+test.beforeEach(async ({ request }) => {
+  await expect.poll(async () => (await request.get('/api/health')).ok(), { timeout: 30_000 }).toBe(true);
+});
+
 async function signInAsAdmin(page) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(adminEmail);
