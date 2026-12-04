@@ -377,7 +377,7 @@ test('administrator password reset revokes target sessions and requires the new 
   assert.equal(newPassword.response.status, 200);
 });
 
-test('the last active Administrator cannot be disabled or demoted', async t => {
+test('the remaining active Administrator cannot disable or demote itself', async t => {
   const api = await startTestApi(t);
   const login = await api.call('/api/auth/login', {
     method: 'POST', authenticated: false,
@@ -401,13 +401,17 @@ test('the last active Administrator cannot be disabled or demoted', async t => {
   });
   assert.equal(secondLogin.response.status, 200);
 
+  const demoteThird = await api.call('/api/users/' + thirdAdmin.data.data.user.user_id, { method: 'PATCH', body: { role_id: 'role-staff' } });
+  assert.equal(demoteThird.response.status, 200);
+
   const disableFirst = await api.call('/api/users/' + api.admin.user_id, { method: 'PATCH', body: { status: 'Inactive' } });
   assert.equal(disableFirst.response.status, 200);
 
-  const demoteLastOther = await api.call('/api/users/' + thirdAdmin.data.data.user.user_id, { method: 'PATCH', body: { role_id: 'role-staff' } });
-  assert.equal(demoteLastOther.response.status, 409);
-  assert.equal(demoteLastOther.data.error.code, 'LAST_ACTIVE_ADMIN');
-  const disableLastOther = await api.call('/api/users/' + thirdAdmin.data.data.user.user_id, { method: 'PATCH', body: { status: 'Inactive' } });
-  assert.equal(disableLastOther.response.status, 409);
-  assert.equal(disableLastOther.data.error.code, 'LAST_ACTIVE_ADMIN');
+  const selfDisable = await api.call('/api/users/' + secondAdmin.data.data.user.user_id, { method: 'PATCH', body: { status: 'Inactive' } });
+  assert.equal(selfDisable.response.status, 400);
+  assert.equal(selfDisable.data.error.code, 'CANNOT_DISABLE_SELF');
+
+  const selfDemote = await api.call('/api/users/' + secondAdmin.data.data.user.user_id, { method: 'PATCH', body: { role_id: 'role-staff' } });
+  assert.equal(selfDemote.response.status, 400);
+  assert.equal(selfDemote.data.error.code, 'CANNOT_CHANGE_OWN_ROLE');
 });
