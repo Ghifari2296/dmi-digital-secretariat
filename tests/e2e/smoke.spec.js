@@ -107,8 +107,9 @@ test('profile password fields can be shown and hidden on demand', async ({ page 
 
   const newPassword = page.getByPlaceholder('Buat password baru');
   await expect(newPassword).toHaveAttribute('type', 'password');
-  await page.getByRole('button', { name: 'Tampilkan password' }).nth(1).click();
+  const passwordControl = page.locator('.password-input-accessible').filter({ has: newPassword });
+  await passwordControl.getByRole('button', { name: 'Tampilkan password' }).click();
   await expect(newPassword).toHaveAttribute('type', 'text');
-  await page.getByRole('button', { name: 'Sembunyikan password' }).nth(1).click();
+  await passwordControl.getByRole('button', { name: 'Sembunyikan password' }).click();
   await expect(newPassword).toHaveAttribute('type', 'password');
 });
