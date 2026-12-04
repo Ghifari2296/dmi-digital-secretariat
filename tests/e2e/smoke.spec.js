@@ -60,3 +60,37 @@ for (const width of [360, 390]) {
     await expect(page.getByRole('navigation', { name: 'Navigasi utama' })).toHaveCount(0);
   });
 }
+
+
+test('senior-friendly typography stays readable on desktop and mobile', async ({ page }) => {
+  await signInAsAdmin(page);
+
+  const bodyStyle = await page.locator('body').evaluate(el => {
+    const style = getComputedStyle(el);
+    return { fontFamily: style.fontFamily, fontSize: parseFloat(style.fontSize) };
+  });
+  expect(bodyStyle.fontFamily).toContain('Nunito Sans');
+  expect(bodyStyle.fontSize).toBeGreaterThanOrEqual(16);
+
+  const titleSize = await page.locator('.page-heading h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(titleSize).toBeGreaterThanOrEqual(30);
+  const navSize = await page.locator('.sidebar .nav-link').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(navSize).toBeGreaterThanOrEqual(15);
+
+  await page.getByRole('link', { name: 'Program', exact: true }).click();
+  await page.getByRole('button', { name: /Program baru/ }).click();
+  const programName = page.getByLabel('Nama program');
+  const inputStyle = await programName.evaluate(el => ({
+    fontSize: parseFloat(getComputedStyle(el).fontSize),
+    minHeight: parseFloat(getComputedStyle(el).minHeight),
+  }));
+  expect(inputStyle.fontSize).toBeGreaterThanOrEqual(16);
+  expect(inputStyle.minHeight).toBeGreaterThanOrEqual(48);
+  await page.getByRole('button', { name: 'Batal' }).click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const openNavigation = page.getByRole('button', { name: 'Buka navigasi' });
+  await openNavigation.click();
+  const mobileNavSize = await page.locator('.mobile-nav .nav-link').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(mobileNavSize).toBeGreaterThanOrEqual(15);
+});

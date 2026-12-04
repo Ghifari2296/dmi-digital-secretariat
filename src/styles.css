@@ -210,3 +210,171 @@ tbody tr:hover { background: #f3f9f3; }
   .mobile-nav .nav-link:hover { background: #ffffff14; color: #fff; }
   .mobile-nav .nav-link-active { background: #f6d015; color: #173c30; box-shadow: none; }
 }
+
+
+/* Senior-friendly typography refresh: warm, calm and comfortably readable. */
+:root {
+  --font-body: 'Nunito Sans', 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Manrope', 'Nunito Sans', 'Segoe UI', sans-serif;
+  --muted: #596b60;
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+html { font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: #263a30;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -.25px;
+}
+.brand-name strong, .login-brand strong { font-family: var(--font-display); font-size: 16px; }
+.brand-name span, .sidebar-user-detail span, .top-context, .session-chip,
+.sidebar-system, .nav-heading, .eyebrow, .record-count, .date-tile span,
+.feed-body small, .table-subline, .upcoming-copy span, .upcoming-copy small,
+.field small, .overview-grid span, .related-row small, .history-head small,
+.meeting-attendance-stats small, .muted-note, .security-note p, .system-list code,
+.app-footer, .sync-indicator, .loading-state, .error-text, .login-brand span,
+.login-decoration-footer, .login-copyright, .top-brand-label, .mobile-nav-heading {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sidebar-system, .nav-heading, .eyebrow, .detail-label, .top-brand-label,
+.mobile-nav-heading { font-size: 12.5px; }
+.nav-link, .mobile-nav .nav-link { font-size: 15.5px; min-height: 48px; }
+.sidebar-user-detail strong { font-size: 14.5px; }
+.top-context { font-size: 13px; letter-spacing: .35px; }
+.session-chip { font-size: 13px; }
+.page-heading { padding-block: 34px 27px; }
+.page-heading h1 { font-size: clamp(32px, 2.4vw, 38px); line-height: 1.2; letter-spacing: -.65px; }
+.page-heading p { font-size: 16px; line-height: 1.65; }
+.eyebrow { font-weight: 800; letter-spacing: 1.1px; }
+.btn { min-height: 46px; padding: 11px 18px; font-size: 15px; border-radius: 10px; }
+.stat-top { font-size: 14.5px; }
+.stat-card>strong { font-size: 32px; }
+.stat-card>small { font-size: 13.5px; }
+.panel-heading h2, .panel-heading h3 { font-size: 20px; letter-spacing: -.3px; }
+.panel-heading p { font-size: 14.5px; line-height: 1.55; }
+.text-link { font-size: 14.5px; }
+.search-box input, .filter-select { font-size: 15px; }
+.record-count { font-size: 13.5px; }
+thead th { font-size: 13px; line-height: 1.4; }
+tbody td { font-size: 14.5px; line-height: 1.55; }
+.table-primary-link { font-size: 15px; line-height: 1.45; }
+.table-subline { font-size: 13px; line-height: 1.45; color: #64746a; }
+.table-action { font-size: 14px; padding: 5px 2px; }
+.status, .type-chip { font-size: 13px; padding: 7px 10px; }
+.empty strong { font-size: 16px; }
+.empty p { font-size: 14.5px; line-height: 1.6; }
+.date-tile strong { font-size: 18px; }
+.upcoming-copy strong, .feed-body strong { font-size: 14.5px; }
+.upcoming-copy span, .upcoming-copy small, .feed-body small { font-size: 13.5px; }
+.feed-body p { font-size: 14.5px; line-height: 1.6; }
+.banner { font-size: 14.5px; line-height: 1.6; padding: 14px 16px; }
+.field, .field>span { font-size: 15px; line-height: 1.45; }
+.field input, .field select, .field textarea,
+.form-stack input, .form-stack select, .form-stack textarea {
+  min-height: 48px;
+  padding: 11px 13px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.field textarea, .form-stack textarea { min-height: 96px; }
+.field small { font-size: 13.5px; }
+.modal-header h2 { font-size: 22px; letter-spacing: -.4px; }
+.modal-header p { font-size: 14.5px; line-height: 1.6; }
+.close-btn { width: 42px; height: 42px; font-size: 24px; }
+.detail-label { font-size: 12.5px; }
+.program-overview>div:first-child>p, .activity-hero-title>p {
+  font-size: 15px; line-height: 1.7;
+}
+.overview-grid span { font-size: 13.5px; }
+.overview-grid strong { font-size: 14.5px; line-height: 1.55; }
+.table-select { font-size: 14px; min-height: 38px; }
+.related-row { font-size: 14.5px; line-height: 1.5; }
+.related-row strong { font-size: 15px; }
+.related-row small { font-size: 13.5px; }
+.progress-inline span, .large-progress-head { font-size: 14px; }
+.history-head strong { font-size: 14px; }
+.meeting-attendance-stats small { font-size: 13.5px; }
+.muted-note { font-size: 13.5px; }
+.panel-danger-action p { font-size: 14.5px; line-height: 1.6; }
+.access-denied p { font-size: 15px; line-height: 1.7; }
+.profile-banner h2 { font-size: 22px; }
+.profile-banner p { font-size: 14.5px; }
+.security-note strong, .deployment-callout strong { font-size: 14px; }
+.security-note p, .deployment-callout p, .system-list span { font-size: 14px; line-height: 1.6; }
+.system-list code { font-size: 13px; }
+.app-footer, .sync-indicator { font-size: 13px; }
+.loading-state, .error-text { font-size: 14px; }
+.login-brand strong { font-size: 16px; }
+.login-brand span, .login-decoration-footer { font-size: 13.5px; }
+.login-hero h2 { font-size: clamp(36px, 4vw, 54px); line-height: 1.15; letter-spacing: -.8px; }
+.login-hero p { font-size: 16px; line-height: 1.7; }
+.login-card h1 { font-size: 34px; line-height: 1.2; letter-spacing: -.6px; }
+.login-card>p { font-size: 16px; line-height: 1.65; }
+.login-submit { min-height: 52px; font-size: 16px; }
+.login-security, .login-help { font-size: 13.5px !important; line-height: 1.55; }
+.login-copyright, .password-toggle { font-size: 13px; }
+.login-divider { font-size: 14.5px; }
+.mobile-top strong { font-size: 16px; }
+.mobile-top button, .mobile-top .mobile-nav-toggle { font-size: 14.5px; min-height: 44px; }
+.mobile-nav-heading { font-size: 12.5px; }
+.mobile-nav .nav-link { font-size: 15.5px; min-height: 48px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+@media (max-width: 850px) {
+  .nav-link { font-size: 15px; }
+  .page-heading h1 { font-size: 32px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .main-content { padding: 0 16px 24px; }
+  .mobile-top { min-height: 64px; }
+  .mobile-top strong { font-size: 16px; }
+  .top-context { font-size: 12.5px; }
+  .session-chip { font-size: 12.5px; }
+  .page-heading { padding: 28px 0 22px; }
+  .page-heading h1 { font-size: 30px; line-height: 1.2; }
+  .page-heading p { font-size: 15.5px; line-height: 1.6; }
+  .btn { min-height: 46px; font-size: 14.5px; }
+  .stat-card { min-height: 132px; padding: 17px; }
+  .stat-top { font-size: 13.5px; }
+  .stat-card>strong { font-size: 30px; }
+  .stat-card>small { font-size: 13px; }
+  .panel { padding: 21px 17px; }
+  .panel-heading h2, .panel-heading h3 { font-size: 19px; }
+  .panel-heading p { font-size: 14px; }
+  .text-link { font-size: 14px; }
+  .search-box input, .filter-select { font-size: 15px; }
+  thead th { font-size: 12.5px; padding: 14px 13px; }
+  tbody td { font-size: 14px; padding: 14px 12px; }
+  .table-primary-link { font-size: 14.5px; }
+  .table-subline { font-size: 12.5px; }
+  .table-action { font-size: 13.5px; }
+  .status, .type-chip { font-size: 12.5px; }
+  .empty strong { font-size: 15.5px; }
+  .empty p { font-size: 14px; }
+  .field, .field>span { font-size: 14.5px; }
+  .field input, .field select, .field textarea,
+  .form-stack input, .form-stack select, .form-stack textarea {
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .field small { font-size: 13px; }
+  .modal { padding: 22px 18px; }
+  .modal-header h2 { font-size: 21px; }
+  .modal-header p { font-size: 14px; }
+  .mobile-nav .nav-link { font-size: 15px; min-height: 46px; }
+  .mobile-nav-heading { font-size: 12.5px; }
+  .app-footer { font-size: 12.5px; }
+  .login-card h1 { font-size: 30px; }
+  .login-card>p { font-size: 15px; }
+  .login-security, .login-help { font-size: 13px !important; }
+}
