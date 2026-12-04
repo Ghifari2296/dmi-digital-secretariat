@@ -21,7 +21,7 @@ test('administrator can create and open a program', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Program', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Program baru/ }).click();
   await page.getByLabel('Nama program').fill('Program E2E DMI');
-  await page.getByLabel('Deskripsi').fill('Dibuat oleh pengujian browser otomatis.');
+  await page.getByLabel('Deskripsi', { exact: true }).fill('Dibuat oleh pengujian browser otomatis.');
   await page.getByLabel('Tanggal mulai').fill('2026-01-01');
   await page.getByLabel('Tanggal selesai').fill('2026-12-31');
   await page.getByRole('button', { name: 'Simpan program' }).click();
