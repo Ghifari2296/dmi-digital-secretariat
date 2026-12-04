@@ -4,7 +4,7 @@ const adminEmail = process.env.E2E_ADMIN_EMAIL || 'admin.e2e@example.test';
 const adminPassword = process.env.E2E_ADMIN_PASSWORD || 'DMI-E2E-Only-Password-2026!';
 
 test.beforeEach(async ({ request }) => {
-  await expect.poll(async () => (await request.get('/api/health')).ok(), { timeout: 30_000 }).toBe(true);
+  await expect.poll(async () => (await request.get('http://127.0.0.1:5173/api/health')).ok(), { timeout: 30_000 }).toBe(true);
 });
 
 async function signInAsAdmin(page) {
