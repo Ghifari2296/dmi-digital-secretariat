@@ -1,6 +1,6 @@
 # DMI Digital Secretariat — 1.1.0-rc.1
 
-**Status:** kandidat rilis untuk staging; belum lolos build/runtime karena registry npm tidak dapat diakses. Mulai dari [panduan operasional terbaru](docs/OPERATIONS.md), [kontrak API](docs/API.md), [catatan rilis](docs/RELEASE_NOTES.md), dan [matriks pengujian](docs/ACCEPTANCE.md). Panduan lama di bawah bersifat referensi; untuk produksi ikuti konfigurasi HTTPS pada docs/OPERATIONS.md.
+**Status:** kandidat rilis untuk staging. GitHub Actions pada PR telah lulus untuk 21 pengujian otomatis, production build, audit dependency, dan 3 browser end-to-end tests. Belum siap untuk produksi sebelum UAT staging, verifikasi OAuth, audit aksesibilitas/performa, dan restore drill. Mulai dari [panduan operasional terbaru](docs/OPERATIONS.md), [kontrak API](docs/API.md), [catatan rilis](docs/RELEASE_NOTES.md), dan [matriks pengujian](docs/ACCEPTANCE.md). Panduan lama di bawah bersifat referensi; untuk produksi ikuti konfigurasi HTTPS pada docs/OPERATIONS.md.
 
 Aplikasi internal pengelolaan program DMI dengan frontend React/Vite dan REST API Express. Sumber data bisnis adalah database SQLite server; frontend tidak menggunakan localStorage sebagai database.
 
