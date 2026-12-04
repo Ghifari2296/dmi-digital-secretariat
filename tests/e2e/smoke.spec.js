@@ -31,15 +31,32 @@ test('administrator can create and open a program', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Anggota & PIC' })).toBeVisible();
 });
 
-test('mobile users can open navigation and move between modules', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await signInAsAdmin(page);
-  const openNavigation = page.getByRole('button', { name: 'Buka navigasi' });
-  await expect(openNavigation).toBeVisible();
-  await openNavigation.click();
-  const navigation = page.getByRole('navigation', { name: 'Navigasi utama' });
-  await expect(navigation).toBeVisible();
-  await navigation.getByRole('link', { name: 'Kegiatan', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Kegiatan', exact: true })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Navigasi utama' })).toHaveCount(0);
-});
+
+for (const width of [360, 390]) {
+  test('mobile users can navigate at ' + width + 'px and close the menu with Escape', async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signInAsAdmin(page);
+
+    const openNavigation = page.getByRole('button', { name: 'Buka navigasi' });
+    await expect(openNavigation).toBeVisible();
+    await openNavigation.click();
+
+    const navigation = page.getByRole('navigation', { name: 'Navigasi utama' });
+    await expect(navigation).toBeVisible();
+    for (const name of ['Ringkasan', 'Program', 'Kegiatan', 'Rapat & Absensi', 'Dokumen', 'Pengguna & Akses', 'Profil & Keamanan', 'Status Sistem']) {
+      await expect(navigation.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+
+    await navigation.getByRole('link', { name: 'Program', exact: true }).focus();
+    await page.keyboard.press('Escape');
+    await expect(navigation).toHaveCount(0);
+    const reopenedNavigation = page.getByRole('button', { name: 'Buka navigasi' });
+    await expect(reopenedNavigation).toBeFocused();
+
+    await reopenedNavigation.click();
+    const navigationAfterReopen = page.getByRole('navigation', { name: 'Navigasi utama' });
+    await navigationAfterReopen.getByRole('link', { name: 'Kegiatan', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Kegiatan', exact: true })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Navigasi utama' })).toHaveCount(0);
+  });
+}
