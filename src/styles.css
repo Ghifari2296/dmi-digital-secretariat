@@ -584,26 +584,3 @@ tbody td { padding: 16px 15px; font-size: 15.5px; line-height: 1.6; }
   .login-security, .login-help { font-size: 13.5px !important; }
   .app-footer { font-size: 12px; flex-wrap: wrap; }
 }
-
-
-/* Keep the full navigation reachable on short browser viewports. */
-.sidebar {
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(223, 193, 109, .58) transparent;
-}
-.sidebar::-webkit-scrollbar {
-  width: 7px;
-}
-.sidebar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.sidebar::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(223, 193, 109, .42);
-}
-.sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(223, 193, 109, .72);
-}
