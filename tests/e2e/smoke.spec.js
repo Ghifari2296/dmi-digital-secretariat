@@ -72,6 +72,11 @@ test('senior-friendly typography stays readable on desktop and mobile', async ({
   expect(bodyStyle.fontFamily).toContain('Nunito Sans');
   expect(bodyStyle.fontSize).toBeGreaterThanOrEqual(16);
 
+  const eyebrowSize = await page.locator('.page-heading .eyebrow').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(eyebrowSize).toBeGreaterThanOrEqual(14);
+  const officialLabelSize = await page.locator('.top-brand-label').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(officialLabelSize).toBeGreaterThanOrEqual(14);
+
   const titleSize = await page.locator('.page-heading h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   expect(titleSize).toBeGreaterThanOrEqual(30);
   const navSize = await page.locator('.sidebar .nav-link').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
@@ -93,4 +98,17 @@ test('senior-friendly typography stays readable on desktop and mobile', async ({
   await openNavigation.click();
   const mobileNavSize = await page.locator('.mobile-nav .nav-link').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   expect(mobileNavSize).toBeGreaterThanOrEqual(15);
+});
+
+
+test('profile password fields can be shown and hidden on demand', async ({ page }) => {
+  await signInAsAdmin(page);
+  await page.getByRole('link', { name: 'Profil & Keamanan', exact: true }).click();
+
+  const newPassword = page.getByPlaceholder('Buat password baru');
+  await expect(newPassword).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Tampilkan password' }).nth(1).click();
+  await expect(newPassword).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Sembunyikan password' }).nth(1).click();
+  await expect(newPassword).toHaveAttribute('type', 'password');
 });
