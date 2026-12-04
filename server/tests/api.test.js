@@ -204,3 +204,214 @@ test('program member uniqueness, protected administrator, and cross-program docu
   assert.equal(unknown.data.data.google,false);
   assert.equal((await api.call('/api/auth/google/start',{authenticated:false})).response.status,404);
 });
+
+
+test('private API responses are not cached and cross-site mutations are blocked', async t => {
+  const api = await startTestApi(t);
+  const login = await api.call('/api/auth/login', { method: 'POST', authenticated: false, body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' } });
+  assert.equal(login.response.status, 200);
+  assert.match(login.response.headers.get('cache-control') || '', /no-store/i);
+  const cookie = login.response.headers.get('set-cookie') || '';
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=Lax/i);
+  assert.match(cookie, /Path=\//i);
+  const bootstrap = await api.call('/api/bootstrap');
+  assert.match(bootstrap.response.headers.get('cache-control') || '', /no-store/i);
+  const crossSiteMutation = await api.call('/api/programs', { method: 'POST', headers: { 'sec-fetch-site': 'cross-site' }, body: { program_name: 'Blocked Cross-Site Write', start_date: '2026-01-01', end_date: '2026-12-31' } });
+  assert.equal(crossSiteMutation.response.status, 403);
+});
+
+test('JSON request bodies larger than the configured limit return 413', async t => {
+  const api = await startTestApi(t);
+  const login = await api.call('/api/auth/login', { method: 'POST', authenticated: false, body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' } });
+  assert.equal(login.response.status, 200);
+  const oversized = await api.call('/api/programs', { method: 'POST', body: { program_name: 'Oversized payload', description: 'x'.repeat(101 * 1024), start_date: '2026-01-01', end_date: '2026-12-31' } });
+  assert.equal(oversized.response.status, 413);
+  assert.equal(oversized.data.error.code, 'PAYLOAD_TOO_LARGE');
+});
+
+
+test('Staff can create programs but cannot administer users or delete programs', async t => {
+  const api = await startTestApi(t);
+  const adminLogin = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' },
+  });
+  assert.equal(adminLogin.response.status, 200);
+
+  const staff = await api.call('/api/users', {
+    method: 'POST',
+    body: { name: 'Staff Boundary Test', email: 'staff.boundary@dmi.local', password: 'Staff-Boundary-Password-2026', role_id: 'role-staff', status: 'Active' },
+  });
+  assert.equal(staff.response.status, 201);
+
+  const protectedProgram = await api.call('/api/programs', {
+    method: 'POST',
+    body: { program_name: 'Program Dilindungi', start_date: '2026-01-01', end_date: '2026-12-31' },
+  });
+  assert.equal(protectedProgram.response.status, 201);
+  const programId = protectedProgram.data.data.program.program_id;
+
+  const staffLogin = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'staff.boundary@dmi.local', password: 'Staff-Boundary-Password-2026' },
+  });
+  assert.equal(staffLogin.response.status, 200);
+
+  assert.equal((await api.call('/api/users')).response.status, 403);
+  assert.equal((await api.call('/api/users', {
+    method: 'POST',
+    body: { name: 'Unauthorized User', email: 'unauthorized@dmi.local', password: 'Unauthorized-Password-2026', role_id: 'role-staff' },
+  })).response.status, 403);
+  assert.equal((await api.call('/api/programs/' + programId, { method: 'DELETE' })).response.status, 403);
+
+  const staffProgram = await api.call('/api/programs', {
+    method: 'POST',
+    body: { program_name: 'Program Dibuat Staff', start_date: '2026-01-01', end_date: '2026-12-31' },
+  });
+  assert.equal(staffProgram.response.status, 201, JSON.stringify(staffProgram.data));
+});
+
+test('progress bounds, external attendee names, and check-in idempotency are enforced', async t => {
+  const api = await startTestApi(t);
+  const login = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' },
+  });
+  assert.equal(login.response.status, 200);
+
+  const program = await api.call('/api/programs', {
+    method: 'POST',
+    body: { program_name: 'Program Validasi', start_date: '2026-01-01', end_date: '2026-12-31' },
+  });
+  const programId = program.data.data.program.program_id;
+  const activity = await api.call('/api/activities', {
+    method: 'POST',
+    body: {
+      program_id: programId, activity_name: 'Aktivitas Validasi',
+      start_datetime: '2026-11-01T09:00:00.000Z', end_datetime: '2026-11-01T10:00:00.000Z',
+    },
+  });
+  const activityId = activity.data.data.activity.activity_id;
+
+  for (const percentage of [-1, 101]) {
+    const invalidProgress = await api.call('/api/activities/' + activityId + '/progress', {
+      method: 'POST', body: { percentage, description: 'Nilai di luar rentang' },
+    });
+    assert.equal(invalidProgress.response.status, 400);
+  }
+  const validProgress = await api.call('/api/activities/' + activityId + '/progress', {
+    method: 'POST', body: { percentage: 75, description: 'Progress valid' },
+  });
+  assert.equal(validProgress.response.status, 201);
+
+  const meeting = await api.call('/api/meetings', {
+    method: 'POST',
+    body: { program_id: null, title: 'Rapat Validasi', meeting_date: '2026-11-02T09:00:00.000Z' },
+  });
+  const meetingId = meeting.data.data.meeting.meeting_id;
+  const missingName = await api.call('/api/meetings/' + meetingId + '/attendances', {
+    method: 'POST', body: { institution: 'Mitra DMI' },
+  });
+  assert.equal(missingName.response.status, 400);
+  assert.equal(missingName.data.error.code, 'PARTICIPANT_NAME_REQUIRED');
+
+  const attendee = await api.call('/api/meetings/' + meetingId + '/attendances', {
+    method: 'POST', body: { participant_name: 'Peserta Eksternal' },
+  });
+  assert.equal(attendee.response.status, 201);
+  const attendanceId = attendee.data.data.attendance_id;
+  const firstCheckin = await api.call('/api/meetings/' + meetingId + '/attendances/' + attendanceId + '/check-in', { method: 'POST', body: {} });
+  assert.equal(firstCheckin.response.status, 200);
+  const firstTimestamp = firstCheckin.data.data.attendance.check_in;
+  assert.ok(firstTimestamp);
+
+  const repeatedCheckin = await api.call('/api/meetings/' + meetingId + '/attendances/' + attendanceId + '/check-in', { method: 'POST', body: {} });
+  assert.equal(repeatedCheckin.response.status, 200);
+  assert.equal(repeatedCheckin.data.data.already_checked_in, true);
+  assert.equal(repeatedCheckin.data.data.attendance.check_in, firstTimestamp);
+});
+
+test('administrator password reset revokes target sessions and requires the new password', async t => {
+  const api = await startTestApi(t);
+  const adminLogin = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' },
+  });
+  assert.equal(adminLogin.response.status, 200);
+  const adminCookie = api.getCookie();
+
+  const staff = await api.call('/api/users', {
+    method: 'POST',
+    body: { name: 'Reset Target', email: 'reset.target@dmi.local', password: 'Original-Password-2026', role_id: 'role-staff', status: 'Active' },
+  });
+  assert.equal(staff.response.status, 201);
+  const staffId = staff.data.data.user.user_id;
+
+  const staffLogin = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'reset.target@dmi.local', password: 'Original-Password-2026' },
+  });
+  assert.equal(staffLogin.response.status, 200);
+  const staffCookie = api.getCookie();
+
+  api.setCookie(adminCookie);
+  const reset = await api.call('/api/users/' + staffId + '/password', {
+    method: 'POST', body: { password: 'Reset-Password-Secure-2026' },
+  });
+  assert.equal(reset.response.status, 200);
+
+  api.setCookie(staffCookie);
+  assert.equal((await api.call('/api/auth/me')).response.status, 401);
+
+  api.setCookie('');
+  const oldPassword = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'reset.target@dmi.local', password: 'Original-Password-2026' },
+  });
+  assert.equal(oldPassword.response.status, 401);
+  const newPassword = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'reset.target@dmi.local', password: 'Reset-Password-Secure-2026' },
+  });
+  assert.equal(newPassword.response.status, 200);
+});
+
+test('the remaining active Administrator cannot disable or demote itself', async t => {
+  const api = await startTestApi(t);
+  const login = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' },
+  });
+  assert.equal(login.response.status, 200);
+
+  const adminRoleId = api.db.prepare("SELECT role_id FROM roles WHERE role_name = 'Administrator'").get().role_id;
+  const createAdmin = (name, email) => api.call('/api/users', {
+    method: 'POST',
+    body: { name, email, password: 'Additional-Admin-Password-2026', role_id: adminRoleId, status: 'Active' },
+  });
+  const secondAdmin = await createAdmin('Second Admin', 'second.admin@dmi.local');
+  const thirdAdmin = await createAdmin('Third Admin', 'third.admin@dmi.local');
+  assert.equal(secondAdmin.response.status, 201);
+  assert.equal(thirdAdmin.response.status, 201);
+
+  const secondLogin = await api.call('/api/auth/login', {
+    method: 'POST', authenticated: false,
+    body: { email: 'second.admin@dmi.local', password: 'Additional-Admin-Password-2026' },
+  });
+  assert.equal(secondLogin.response.status, 200);
+
+  const demoteThird = await api.call('/api/users/' + thirdAdmin.data.data.user.user_id, { method: 'PATCH', body: { role_id: 'role-staff' } });
+  assert.equal(demoteThird.response.status, 200);
+
+  const disableFirst = await api.call('/api/users/' + api.admin.user_id, { method: 'PATCH', body: { status: 'Inactive' } });
+  assert.equal(disableFirst.response.status, 200);
+
+  const selfDisable = await api.call('/api/users/' + secondAdmin.data.data.user.user_id, { method: 'PATCH', body: { status: 'Inactive' } });
+  assert.equal(selfDisable.response.status, 400);
+  assert.equal(selfDisable.data.error.code, 'CANNOT_DISABLE_SELF');
+
+  const selfDemote = await api.call('/api/users/' + secondAdmin.data.data.user.user_id, { method: 'PATCH', body: { role_id: 'role-staff' } });
+  assert.equal(selfDemote.response.status, 400);
+  assert.equal(selfDemote.data.error.code, 'CANNOT_CHANGE_OWN_ROLE');
+});

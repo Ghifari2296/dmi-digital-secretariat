@@ -38,3 +38,24 @@ Build dengan NODE_ENV development untuk instalasi dependency dev dan `npm run bu
 - Login cookie production gagal di HTTP: gunakan TLS; untuk lokal gunakan development, bukan menonaktifkan Secure di produksi.
 - Error relasi: hapus/ubah metadata relasi terkait secara eksplisit sebelum menghapus/memindah parent.
 - Google login gagal: periksa consent, exact redirect, email Workspace/Gmail yang cocok dengan akun aktif; jangan kirim secret ke support.
+
+
+## Browser end-to-end tests
+Pengujian browser menggunakan Playwright pada database khusus, bukan database operasional. Jalankan dari root project:
+
+```powershell
+$env:NODE_ENV = "development"
+$env:DB_PATH = "./server/data/e2e.sqlite"
+$env:BOOTSTRAP_ADMIN_NAME = "DMI E2E Admin"
+$env:BOOTSTRAP_ADMIN_EMAIL = "admin.e2e@example.test"
+$env:BOOTSTRAP_ADMIN_PASSWORD = "DMI-E2E-Only-Password-2026!"
+npm run create-admin
+Remove-Item Env:BOOTSTRAP_ADMIN_NAME,Env:BOOTSTRAP_ADMIN_EMAIL,Env:BOOTSTRAP_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+$env:E2E_ADMIN_EMAIL = "admin.e2e@example.test"
+$env:E2E_ADMIN_PASSWORD = "DMI-E2E-Only-Password-2026!"
+npm install --no-save --package-lock=false @playwright/test@1.57.0
+npx playwright install chromium
+npx playwright test
+```
+
+Database `server/data/e2e.sqlite` hanya berisi data sintetis. Jangan arahkan Playwright ke database produksi atau masukkan kredensial nyata ke konfigurasi pengujian. CI membuat akun dan database E2E baru pada setiap run.
