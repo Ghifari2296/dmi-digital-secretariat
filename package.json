@@ -15,7 +15,7 @@
     "test:api": "node --test server/tests/*.test.js",
     "dev:all": "concurrently -k -n API,WEB \"npm:server\" \"npm:dev\"",
     "start": "node server/index.js",
-    "check": "node --check server/index.js && node --check server/app.js && node --check server/db.js && node --check server/validation.js && node --check server/scripts/create-admin.js && node --check server/tests/api.test.js && node --check server/oauth.js && node --check server/scripts/backup.js",
+    "check": "node --check server/index.js && node --check server/app.js && node --check server/db.js && node --check server/validation.js && node --check server/security.js && node --check server/oauth.js && node --check server/scripts/create-admin.js && node --check server/scripts/backup.js && node --check server/tests/api.test.js && node --check server/tests/domain.test.js && node --check server/tests/patch-regression.test.js && node --check server/tests/schema.test.js && node --check server/tests/security.test.js && node --check server/tests/validation.test.js && node --check src/domain.js && node --check playwright.config.js && node --check tests/e2e/smoke.spec.js",
     "test": "node --test server/tests/*.test.js",
     "backup": "node server/scripts/backup.js"
   },

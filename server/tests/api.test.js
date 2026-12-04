@@ -204,3 +204,28 @@ test('program member uniqueness, protected administrator, and cross-program docu
   assert.equal(unknown.data.data.google,false);
   assert.equal((await api.call('/api/auth/google/start',{authenticated:false})).response.status,404);
 });
+
+
+test('private API responses are not cached and cross-site mutations are blocked', async t => {
+  const api = await startTestApi(t);
+  const login = await api.call('/api/auth/login', { method: 'POST', authenticated: false, body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' } });
+  assert.equal(login.response.status, 200);
+  assert.match(login.response.headers.get('cache-control') || '', /no-store/i);
+  const cookie = login.response.headers.get('set-cookie') || '';
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=Lax/i);
+  assert.match(cookie, /Path=\//i);
+  const bootstrap = await api.call('/api/bootstrap');
+  assert.match(bootstrap.response.headers.get('cache-control') || '', /no-store/i);
+  const crossSiteMutation = await api.call('/api/programs', { method: 'POST', headers: { 'sec-fetch-site': 'cross-site' }, body: { program_name: 'Blocked Cross-Site Write', start_date: '2026-01-01', end_date: '2026-12-31' } });
+  assert.equal(crossSiteMutation.response.status, 403);
+});
+
+test('JSON request bodies larger than the configured limit return 413', async t => {
+  const api = await startTestApi(t);
+  const login = await api.call('/api/auth/login', { method: 'POST', authenticated: false, body: { email: 'admin.test@dmi.local', password: 'Test-Password-Secure-2026' } });
+  assert.equal(login.response.status, 200);
+  const oversized = await api.call('/api/programs', { method: 'POST', body: { program_name: 'Oversized payload', description: 'x'.repeat(101 * 1024), start_date: '2026-01-01', end_date: '2026-12-31' } });
+  assert.equal(oversized.response.status, 413);
+  assert.equal(oversized.data.error.code, 'PAYLOAD_TOO_LARGE');
+});

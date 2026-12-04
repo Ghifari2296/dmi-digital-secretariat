@@ -196,3 +196,17 @@ tbody tr:hover { background: #f3f9f3; }
 .login-divider::before,.login-divider::after { content:""; flex:1; height:1px; background:#d7e2da; }
 .google-login { display:flex; justify-content:center; align-items:center; width:100%; text-decoration:none; min-height:48px; }
 .modal:focus { outline: none; }
+
+
+/* Mobile navigation: keep every workspace route reachable when the desktop sidebar is hidden. */
+.mobile-nav { display: none; }
+@media (max-width: 600px) {
+  .mobile-top { gap: 8px; }
+  .mobile-top .mobile-nav-toggle { border: 1px solid #d5e4da; background: #f8fcf9; color: #245b42; min-height: 38px; padding: 7px 10px; font-weight: 700; }
+  .mobile-nav { position: relative; z-index: 19; display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 13px; border: 1px solid #dce8e0; border-radius: 12px; background: #123f34; box-shadow: 0 8px 22px rgba(20, 55, 39, .14); }
+  .mobile-nav-group { display: flex; flex-direction: column; gap: 3px; }
+  .mobile-nav-heading { padding: 3px 12px 5px; color: #a8c8b7; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+  .mobile-nav .nav-link { min-height: 42px; margin: 0; padding: 10px 12px; color: #e1eee7; font-size: 13px; }
+  .mobile-nav .nav-link:hover { background: #ffffff14; color: #fff; }
+  .mobile-nav .nav-link-active { background: #f6d015; color: #173c30; box-shadow: none; }
+}

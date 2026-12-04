@@ -11,3 +11,6 @@ backups/
 *.sqlite-shm
 .env.*
 !.env.example
+
+test-results/
+playwright-report/
